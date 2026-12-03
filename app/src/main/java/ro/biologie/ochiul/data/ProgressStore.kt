@@ -1,68 +1,39 @@
 package ro.biologie.ochiul.data
 
-import android.content.Context
-import android.content.SharedPreferences
-
 /**
- * Lightweight SharedPreferences persistence for discovered anatomical parts,
- * completed labs, best quiz scores, and unlocked badges.
+ * In-memory session progress tracker with zero disk persistence.
  */
-class ProgressStore(context: Context) {
+class ProgressStore {
 
-    private val prefs: SharedPreferences =
-        context.getSharedPreferences("ochiul_magic_prefs", Context.MODE_PRIVATE)
+    var bestExamScore: Int = 0
+        private set
 
-    var bestExamScore: Int
-        get() = prefs.getInt(KEY_BEST_EXAM, 0)
-        private set(value) = prefs.edit().putInt(KEY_BEST_EXAM, value).apply()
+    var bestPinpointScore: Int = 0
+        private set
 
-    var bestPinpointScore: Int
-        get() = prefs.getInt(KEY_BEST_PINPOINT, 0)
-        private set(value) = prefs.edit().putInt(KEY_BEST_PINPOINT, value).apply()
+    var bestBlitzScore: Int = 0
+        private set
 
-    var bestBlitzScore: Int
-        get() = prefs.getInt(KEY_BEST_BLITZ, 0)
-        private set(value) = prefs.edit().putInt(KEY_BEST_BLITZ, value).apply()
+    private val discovered = mutableSetOf<String>()
+    private val miniSolved = mutableSetOf<String>()
+    private val labsDone = mutableSetOf<String>()
+    private val puzzlesDone = mutableSetOf<String>()
 
-    fun discoveredParts(): Set<String> =
-        prefs.getStringSet(KEY_DISCOVERED, emptySet())?.toSet() ?: emptySet()
+    fun discoveredParts(): Set<String> = discovered.toSet()
 
-    fun miniQuizSolved(): Set<String> =
-        prefs.getStringSet(KEY_MINI_SOLVED, emptySet())?.toSet() ?: emptySet()
+    fun miniQuizSolved(): Set<String> = miniSolved.toSet()
 
-    fun completedLabs(): Set<String> =
-        prefs.getStringSet(KEY_LABS_DONE, emptySet())?.toSet() ?: emptySet()
+    fun completedLabs(): Set<String> = labsDone.toSet()
 
-    fun solvedPuzzles(): Set<String> =
-        prefs.getStringSet(KEY_PUZZLES_DONE, emptySet())?.toSet() ?: emptySet()
+    fun solvedPuzzles(): Set<String> = puzzlesDone.toSet()
 
-    fun markPartDiscovered(id: EyePartId): Boolean {
-        val current = discoveredParts().toMutableSet()
-        if (!current.add(id.name)) return false
-        prefs.edit().putStringSet(KEY_DISCOVERED, current).apply()
-        return true
-    }
+    fun markPartDiscovered(id: EyePartId): Boolean = discovered.add(id.name)
 
-    fun markMiniQuizSolved(id: EyePartId): Boolean {
-        val current = miniQuizSolved().toMutableSet()
-        if (!current.add(id.name)) return false
-        prefs.edit().putStringSet(KEY_MINI_SOLVED, current).apply()
-        return true
-    }
+    fun markMiniQuizSolved(id: EyePartId): Boolean = miniSolved.add(id.name)
 
-    fun markLabCompleted(labId: String): Boolean {
-        val current = completedLabs().toMutableSet()
-        if (!current.add(labId)) return false
-        prefs.edit().putStringSet(KEY_LABS_DONE, current).apply()
-        return true
-    }
+    fun markLabCompleted(labId: String): Boolean = labsDone.add(labId)
 
-    fun markPuzzleSolved(puzzleId: String): Boolean {
-        val current = solvedPuzzles().toMutableSet()
-        if (!current.add(puzzleId)) return false
-        prefs.edit().putStringSet(KEY_PUZZLES_DONE, current).apply()
-        return true
-    }
+    fun markPuzzleSolved(puzzleId: String): Boolean = puzzlesDone.add(puzzleId)
 
     fun recordPinpointScore(score: Int) {
         if (score > bestPinpointScore) bestPinpointScore = score
@@ -77,26 +48,22 @@ class ProgressStore(context: Context) {
     }
 
     fun isBadgeUnlocked(badgeId: String): Boolean = when (badgeId) {
-        "explorer_5" -> discoveredParts().size >= 5
-        "explorer_all" -> discoveredParts().size >= EyeData.parts.size
-        "lab_scientist" -> completedLabs().size >= 4
+        "explorer_5" -> discovered.size >= 5
+        "explorer_all" -> discovered.size >= EyeData.parts.size
+        "lab_scientist" -> labsDone.size >= 4
         "pinpoint_ace" -> bestPinpointScore >= 6
-        "puzzle_master" -> solvedPuzzles().size >= EyeData.orderPuzzles.size
+        "puzzle_master" -> puzzlesDone.size >= EyeData.orderPuzzles.size
         "perfect_10" -> bestExamScore >= 10
         else -> false
     }
 
     fun resetAll() {
-        prefs.edit().clear().apply()
-    }
-
-    companion object {
-        private const val KEY_BEST_EXAM = "best_exam_score"
-        private const val KEY_BEST_PINPOINT = "best_pinpoint"
-        private const val KEY_BEST_BLITZ = "best_blitz"
-        private const val KEY_DISCOVERED = "discovered_parts"
-        private const val KEY_MINI_SOLVED = "mini_solved"
-        private const val KEY_LABS_DONE = "labs_done"
-        private const val KEY_PUZZLES_DONE = "puzzles_done"
+        bestExamScore = 0
+        bestPinpointScore = 0
+        bestBlitzScore = 0
+        discovered.clear()
+        miniSolved.clear()
+        labsDone.clear()
+        puzzlesDone.clear()
     }
 }

@@ -24,7 +24,7 @@ class GuideScreen(
         btnResetProgress.setOnClickListener {
             MaterialAlertDialogBuilder(context)
                 .setTitle("Resetezi progresul?")
-                .setMessage("Toate insignele și progresul salvat vor fi șterse.")
+                .setMessage("Progresul și insignele din această sesiune vor fi șterse.")
                 .setNegativeButton("Anulează", null)
                 .setPositiveButton("Resetează") { _, _ ->
                     store.resetAll()

@@ -94,4 +94,17 @@ class OpticsAndDataTest {
             0.001f
         )
     }
+
+    @Test
+    fun `progress store tracks session state in memory and resets cleanly`() {
+        val store = ProgressStore()
+        assertTrue(store.markPartDiscovered(EyePartId.CORNEEA))
+        assertFalse(store.markPartDiscovered(EyePartId.CORNEEA))
+        store.recordExamScore(10)
+        assertTrue(store.isBadgeUnlocked("perfect_10"))
+        store.resetAll()
+        assertEquals(0, store.discoveredParts().size)
+        assertEquals(0, store.bestExamScore)
+        assertFalse(store.isBadgeUnlocked("perfect_10"))
+    }
 }

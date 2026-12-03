@@ -32,7 +32,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        store = ProgressStore(this)
+        store = ProgressStore()
         tvHeaderProgress = findViewById(R.id.tvHeaderProgress)
 
         exploreView = findViewById(R.id.includeExplore)
