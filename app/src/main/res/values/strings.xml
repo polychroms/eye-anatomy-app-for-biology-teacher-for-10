@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ochiul Magic</string>
+    <string name="app_subtitle">Biologie • Clasa a VII-a</string>
+    <string name="nav_explore">Explorator</string>
+    <string name="nav_lab">Laborator</string>
+    <string name="nav_quiz">Jocuri</string>
+    <string name="nav_guide">Fișă &amp; Note</string>
+</resources>

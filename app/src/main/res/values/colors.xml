@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_page">#F4F7FB</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="bg_lab_canvas">#0F172A</color>
+    <color name="primary">#1565C0</color>
+    <color name="primary_dark">#0D47A1</color>
+    <color name="primary_soft">#E3F2FD</color>
+    <color name="secondary">#00897B</color>
+    <color name="secondary_soft">#E0F2F1</color>
+    <color name="amber">#F59E0B</color>
+    <color name="amber_soft">#FEF3C7</color>
+    <color name="purple">#7C3AED</color>
+    <color name="purple_soft">#EDE9FE</color>
+    <color name="coral">#E11D48</color>
+    <color name="coral_soft">#FFE4E6</color>
+    <color name="success">#16A34A</color>
+    <color name="success_soft">#DCFCE7</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="divider">#E2E8F0</color>
+    <color name="ic_launcher_bg">#0F172A</color>
+</resources>

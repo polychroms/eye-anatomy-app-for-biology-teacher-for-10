@@ -1,0 +1,200 @@
+package ro.biologie.ochiul.views
+
+import android.content.Context
+import android.graphics.*
+import android.util.AttributeSet
+import android.view.View
+import ro.biologie.ochiul.data.EyeDefect
+import ro.biologie.ochiul.data.OpticsLogic
+import kotlin.math.abs
+import kotlin.math.min
+
+/**
+ * Ray-tracing simulator for lens accommodation, myopia, hyperopia, and corrective lenses.
+ */
+class OpticsSimulatorView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyleAttr: Int = 0
+) : View(context, attrs, defStyleAttr) {
+
+    var defect: EyeDefect = EyeDefect.NORMAL
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var nearFactor01: Float = 0.5f
+        set(value) {
+            field = value.coerceIn(0f, 1f)
+            invalidate()
+        }
+
+    var glassesOn: Boolean = false
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+    }
+    private val path = Path()
+    private val rectF = RectF()
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = MeasureSpec.getSize(widthMeasureSpec)
+        val h = resolveSize((w * 0.68f).toInt().coerceAtLeast(360), heightMeasureSpec)
+        setMeasuredDimension(w, h)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        canvas.drawColor(0xFF0F172A.toInt())
+
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val cy = h * 0.52f
+        val eyeRx = when (defect) {
+            EyeDefect.MIOPIE -> w * 0.255f   // slightly elongated eyeball
+            EyeDefect.HIPERMETROPIE -> w * 0.205f // shorter eyeball
+            EyeDefect.NORMAL -> w * 0.230f
+        }
+        val eyeRy = min(h * 0.34f, w * 0.23f)
+        val eyeCx = w * 0.59f
+        val retinaX = eyeCx + eyeRx * 0.87f
+
+        // Eyeball wall (Sclera + Choroid + Retina)
+        rectF.set(eyeCx - eyeRx, cy - eyeRy, eyeCx + eyeRx, cy + eyeRy)
+        paint.style = Paint.Style.FILL
+        paint.color = 0xFF1E293B.toInt()
+        canvas.drawOval(rectF, paint)
+
+        strokePaint.color = 0xFFCBD5E1.toInt()
+        strokePaint.strokeWidth = 10f
+        canvas.drawOval(rectF, strokePaint)
+
+        // Retina glowing inner back arc
+        rectF.inset(9f, 9f)
+        strokePaint.color = 0xFFF59E0B.toInt()
+        strokePaint.strokeWidth = 8f
+        canvas.drawArc(rectF, -78f, 156f, false, strokePaint)
+
+        // Cornea dome at front of eye
+        val corneaX = eyeCx - eyeRx
+        strokePaint.color = 0xFF38BDF8.toInt()
+        strokePaint.strokeWidth = 7f
+        rectF.set(corneaX - 24f, cy - eyeRy * 0.56f, corneaX + 38f, cy + eyeRy * 0.56f)
+        canvas.drawArc(rectF, 105f, 150f, false, strokePaint)
+
+        // Cristalin lens (bulges when viewing close objects!)
+        val lensX = corneaX + w * 0.085f
+        val bulge = when (defect) {
+            EyeDefect.NORMAL -> 16f + nearFactor01 * 18f
+            EyeDefect.MIOPIE -> 28f + nearFactor01 * 10f
+            EyeDefect.HIPERMETROPIE -> 14f + nearFactor01 * 8f
+        }
+        val lensH = eyeRy * 0.52f
+        path.reset()
+        path.moveTo(lensX, cy - lensH)
+        path.cubicTo(lensX + bulge, cy - lensH * 0.5f, lensX + bulge, cy + lensH * 0.5f, lensX, cy + lensH)
+        path.cubicTo(lensX - bulge, cy + lensH * 0.5f, lensX - bulge, cy - lensH * 0.5f, lensX, cy - lensH)
+        path.close()
+        paint.color = 0x997DD3FC.toInt()
+        canvas.drawPath(path, paint)
+        strokePaint.color = 0xFFE0F2FE.toInt()
+        strokePaint.strokeWidth = 3f
+        canvas.drawPath(path, strokePaint)
+
+        // Corrective eyeglass lens in front of eye when enabled
+        val glassesX = corneaX - w * 0.095f
+        if (glassesOn && defect != EyeDefect.NORMAL) {
+            drawCorrectiveLens(canvas, glassesX, cy, eyeRy * 0.56f, defect == EyeDefect.MIOPIE)
+        }
+
+        // Compute focus X relative to retinaX
+        val focalNorm = OpticsLogic.calculateFocalX(defect, nearFactor01, glassesOn)
+        val deltaNorm = focalNorm - OpticsLogic.RETINA_BACK_X
+        val focalX = retinaX + deltaNorm * w * 1.05f
+        val isSharp = abs(focalX - retinaX) < 10f
+
+        // Source rays entering from object on left
+        val sourceX = w * 0.06f + nearFactor01 * (w * 0.07f)
+        val rayTopY = cy - eyeRy * 0.36f
+        val rayBotY = cy + eyeRy * 0.36f
+
+        strokePaint.color = if (isSharp) 0xFF4ADE80.toInt() else 0xFFFACC15.toInt()
+        strokePaint.strokeWidth = 4f
+
+        // Upper & lower light rays passing through optional glasses -> lens -> focalX -> retinaX
+        val preLensYTop = if (glassesOn && defect == EyeDefect.MIOPIE) rayTopY - 12f
+        else if (glassesOn && defect == EyeDefect.HIPERMETROPIE) rayTopY + 12f
+        else rayTopY
+
+        val preLensYBot = if (glassesOn && defect == EyeDefect.MIOPIE) rayBotY + 12f
+        else if (glassesOn && defect == EyeDefect.HIPERMETROPIE) rayBotY - 12f
+        else rayBotY
+
+        // Incoming rays from source to glasses/lens
+        canvas.drawLine(sourceX, rayTopY, glassesX, rayTopY, strokePaint)
+        canvas.drawLine(sourceX, rayBotY, glassesX, rayBotY, strokePaint)
+        canvas.drawLine(glassesX, rayTopY, lensX, preLensYTop, strokePaint)
+        canvas.drawLine(glassesX, rayBotY, lensX, preLensYBot, strokePaint)
+
+        // Refracted rays from lens through focalX (and continuing if focalX < retinaX)
+        val endX = maxOf(focalX, retinaX)
+        val endTopY = cy + ((endX - focalX) / (focalX - lensX).coerceAtLeast(1f)) * (cy - preLensYTop)
+        val endBotY = cy + ((endX - focalX) / (focalX - lensX).coerceAtLeast(1f)) * (cy - preLensYBot)
+        canvas.drawLine(lensX, preLensYTop, endX, endTopY, strokePaint)
+        canvas.drawLine(lensX, preLensYBot, endX, endBotY, strokePaint)
+
+        // Focal point marker
+        paint.color = if (isSharp) 0xFF22C55E.toInt() else 0xFFFB7185.toInt()
+        canvas.drawCircle(focalX, cy, 8f, paint)
+
+        // Status label at top
+        val statusText = when {
+            isSharp -> "Focar exact pe retină → Vedere CLARĂ!"
+            focalX < retinaX -> "Focar ÎNAINTEA retinei → Imagine NECLARĂ (Miopie)"
+            else -> "Focar ÎN SPATELE retinei → Imagine NECLARĂ (Hipermetropie)"
+        }
+        textPaint.textSize = (h * 0.068f).coerceIn(26f, 38f)
+        textPaint.color = if (isSharp) 0xFF86EFAC.toInt() else 0xFFFDE047.toInt()
+        canvas.drawText(statusText, w * 0.5f, h * 0.10f, textPaint)
+    }
+
+    private fun drawCorrectiveLens(
+        canvas: Canvas,
+        lx: Float,
+        cy: Float,
+        halfH: Float,
+        divergent: Boolean
+    ) {
+        path.reset()
+        if (divergent) {
+            // Biconcave )( shape
+            path.moveTo(lx - 14f, cy - halfH)
+            path.lineTo(lx + 14f, cy - halfH)
+            path.quadTo(lx + 2f, cy, lx + 14f, cy + halfH)
+            path.lineTo(lx - 14f, cy + halfH)
+            path.quadTo(lx - 2f, cy, lx - 14f, cy - halfH)
+        } else {
+            // Biconvex () shape
+            path.moveTo(lx, cy - halfH)
+            path.quadTo(lx + 18f, cy, lx, cy + halfH)
+            path.quadTo(lx - 18f, cy, lx, cy - halfH)
+        }
+        path.close()
+        paint.color = 0xAA38BDF8.toInt()
+        canvas.drawPath(path, paint)
+        strokePaint.color = 0xFFBAE6FD.toInt()
+        strokePaint.strokeWidth = 3f
+        canvas.drawPath(path, strokePaint)
+    }
+}
