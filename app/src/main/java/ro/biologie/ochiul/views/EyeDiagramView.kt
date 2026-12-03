@@ -3,25 +3,27 @@ package ro.biologie.ochiul.views
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.*
-import android.graphics.drawable.BitmapDrawable
 import android.util.AttributeSet
+import android.view.GestureDetector
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.animation.LinearInterpolator
-import androidx.core.content.ContextCompat
 import ro.biologie.ochiul.R
 import ro.biologie.ochiul.data.EyeCategory
 import ro.biologie.ochiul.data.EyeData
 import ro.biologie.ochiul.data.EyePartId
 import ro.biologie.ochiul.data.OpticsLogic
+import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.sin
 
 /**
  * Interactive medical-textbook sagittal cross-section of the human eye.
- * Renders the detailed illustration with crisp native Canvas overlays for pins,
- * layer filtering, animated light rays, and quiz feedback.
+ * Supports pinch-to-zoom & pan, continuous pulsing selection halos, multi-part
+ * annex callouts, animated light rays, and quiz pinpoint feedback.
  */
 class EyeDiagramView @JvmOverloads constructor(
     context: Context,
@@ -32,6 +34,7 @@ class EyeDiagramView @JvmOverloads constructor(
     var selectedPart: EyePartId? = null
         set(value) {
             field = value
+            updateAnimatorState()
             invalidate()
         }
 
@@ -55,13 +58,20 @@ class EyeDiagramView @JvmOverloads constructor(
         }
 
     var quizHighlightPart: EyePartId? = null
+        set(value) {
+            field = value
+            updateAnimatorState()
+            invalidate()
+        }
+
     var quizHighlightCorrect: Boolean = true
 
     var onPartTapped: ((EyePartId) -> Unit)? = null
     var onTapCoordinates: ((nx: Float, ny: Float, directHit: EyePartId?) -> Unit)? = null
+    var onZoomChanged: ((Float) -> Unit)? = null
 
     private val eyeBitmap: Bitmap? by lazy {
-        (ContextCompat.getDrawable(context, R.drawable.eye_anatomy_diagram) as? BitmapDrawable)?.bitmap
+        BitmapFactory.decodeResource(resources, R.drawable.eye_anatomy_diagram)
     }
 
     private var ox = 0f
@@ -69,6 +79,56 @@ class EyeDiagramView @JvmOverloads constructor(
     private var drawW = 1f
     private var drawH = 1f
     private var animPhase = 0f
+
+    // Zoom & pan state
+    var zoomScale = 1f
+        private set
+    private var panX = 0f
+    private var panY = 0f
+    private var lastTouchX = 0f
+    private var lastTouchY = 0f
+    private var downX = 0f
+    private var downY = 0f
+    private var wasMultiTouch = false
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+
+    private val scaleDetector = ScaleGestureDetector(
+        context,
+        object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                val prev = zoomScale
+                zoomScale = (zoomScale * detector.scaleFactor).coerceIn(1f, 2.8f)
+                val ratio = zoomScale / prev
+                val cx = width * 0.5f
+                val cy = height * 0.5f
+                panX = (panX - (detector.focusX - cx)) * ratio + (detector.focusX - cx)
+                panY = (panY - (detector.focusY - cy)) * ratio + (detector.focusY - cy)
+                clampPan()
+                onZoomChanged?.invoke(zoomScale)
+                invalidate()
+                return true
+            }
+        }
+    )
+
+    private val gestureDetector = GestureDetector(
+        context,
+        object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                if (zoomScale > 1.05f) {
+                    resetZoom()
+                } else {
+                    zoomScale = 2.0f
+                    panX = (width * 0.5f - e.x) * 0.8f
+                    panY = (height * 0.5f - e.y) * 0.8f
+                    clampPan()
+                    onZoomChanged?.invoke(zoomScale)
+                    invalidate()
+                }
+                return true
+            }
+        }
+    )
 
     private val pulseAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = 2200L
@@ -95,6 +155,26 @@ class EyeDiagramView @JvmOverloads constructor(
     private val rectF = RectF()
     private val path = Path()
 
+    fun resetZoom() {
+        zoomScale = 1f
+        panX = 0f
+        panY = 0f
+        onZoomChanged?.invoke(1f)
+        invalidate()
+    }
+
+    private fun clampPan() {
+        if (zoomScale <= 1.01f) {
+            panX = 0f
+            panY = 0f
+            return
+        }
+        val maxX = width * (zoomScale - 1f) * 0.5f
+        val maxY = height * (zoomScale - 1f) * 0.5f
+        panX = panX.coerceIn(-maxX, maxX)
+        panY = panY.coerceIn(-maxY, maxY)
+    }
+
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         updateAnimatorState()
@@ -105,8 +185,15 @@ class EyeDiagramView @JvmOverloads constructor(
         super.onDetachedFromWindow()
     }
 
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        updateAnimatorState()
+    }
+
     private fun updateAnimatorState() {
-        if (isAttachedToWindow && showLightRays) {
+        val needsAnim = isAttachedToWindow && isShown &&
+            (showLightRays || selectedPart != null || quizHighlightPart != null)
+        if (needsAnim) {
             if (!pulseAnimator.isRunning) pulseAnimator.start()
         } else {
             pulseAnimator.cancel()
@@ -128,7 +215,6 @@ class EyeDiagramView @JvmOverloads constructor(
         super.onDraw(canvas)
         canvas.drawColor(Color.WHITE)
 
-        // Aspect-fit 1200x896 illustration inside view bounds
         val aspect = OpticsLogic.DIAGRAM_ASPECT
         if (width.toFloat() / height.coerceAtLeast(1) > aspect) {
             drawH = height.toFloat()
@@ -140,6 +226,10 @@ class EyeDiagramView @JvmOverloads constructor(
         ox = (width - drawW) * 0.5f
         oy = (height - drawH) * 0.5f
 
+        canvas.save()
+        canvas.translate(panX, panY)
+        canvas.scale(zoomScale, zoomScale, width * 0.5f, height * 0.5f)
+
         eyeBitmap?.let { bmp ->
             dstRect.set(ox, oy, ox + drawW, oy + drawH)
             canvas.drawBitmap(bmp, null, dstRect, bitmapPaint)
@@ -147,10 +237,6 @@ class EyeDiagramView @JvmOverloads constructor(
 
         if (showLightRays) {
             drawLightRaysOverlay(canvas)
-        }
-
-        if (showLabels) {
-            drawLandmarksAndLabels(canvas)
         }
 
         val activeId = quizHighlightPart ?: selectedPart
@@ -163,17 +249,21 @@ class EyeDiagramView @JvmOverloads constructor(
             }
             drawHighlightAnchor(canvas, activeId, ringColor)
         }
+
+        if (showLabels) {
+            drawLandmarksAndLabels(canvas)
+        }
+
+        canvas.restore()
     }
 
     private fun drawLightRaysOverlay(canvas: Canvas) {
-        // Upright green object arrow at far left
         strokePaint.color = 0xFF16A34A.toInt()
         strokePaint.strokeWidth = r(0.011f)
         canvas.drawLine(x(0.045f), y(0.585f), x(0.045f), y(0.415f), strokePaint)
         canvas.drawLine(x(0.045f), y(0.415f), x(0.033f), y(0.445f), strokePaint)
         canvas.drawLine(x(0.045f), y(0.415f), x(0.057f), y(0.445f), strokePaint)
 
-        // Refracting light rays: object -> cornea -> pupil -> lens -> crossing -> macula
         strokePaint.color = 0xFFD97706.toInt()
         strokePaint.strokeWidth = r(0.007f)
 
@@ -191,7 +281,6 @@ class EyeDiagramView @JvmOverloads constructor(
         path.lineTo(x(0.753f), y(0.458f))
         canvas.drawPath(path, strokePaint)
 
-        // Animated glowing photons moving along rays
         val t = animPhase
         paint.style = Paint.Style.FILL
         paint.color = 0xFFF59E0B.toInt()
@@ -209,14 +298,12 @@ class EyeDiagramView @JvmOverloads constructor(
         canvas.drawCircle(x(px), y(pyTop), r(0.012f), paint)
         canvas.drawCircle(x(px), y(pyBot), r(0.012f), paint)
 
-        // Inverted image arrow on retina/macula
         strokePaint.color = 0xFF16A34A.toInt()
         strokePaint.strokeWidth = r(0.009f)
         canvas.drawLine(x(0.753f), y(0.458f), x(0.753f), y(0.542f), strokePaint)
         canvas.drawLine(x(0.753f), y(0.542f), x(0.742f), y(0.518f), strokePaint)
         canvas.drawLine(x(0.753f), y(0.542f), x(0.764f), y(0.518f), strokePaint)
 
-        // Animated nerve impulse along optic nerve toward brain
         paint.color = 0xFF9333EA.toInt()
         val nx = 0.740f + t * 0.165f
         val ny = 0.598f + t * 0.078f
@@ -248,36 +335,76 @@ class EyeDiagramView @JvmOverloads constructor(
             }
         }
 
+        if (selectedPart == EyePartId.ANEXE) {
+            for ((sx, sy, subLabel) in OpticsLogic.annexSubAnchors) {
+                paint.style = Paint.Style.FILL
+                paint.color = 0xFFF43F5E.toInt()
+                canvas.drawCircle(x(sx), y(sy), r(0.013f), paint)
+                strokePaint.color = Color.WHITE
+                strokePaint.strokeWidth = r(0.004f)
+                canvas.drawCircle(x(sx), y(sy), r(0.013f), strokePaint)
+                drawSmallTag(canvas, subLabel, sx, sy)
+            }
+        }
+
         selectedPart?.let { partId ->
             val part = EyeData.partById(partId)
+            val title = if (partId == EyePartId.ANEXE) "Mușchi superior (Anexe)" else part.name
             val (ax, ay) = OpticsLogic.partAnchor(partId)
-            drawLabelPill(canvas, part.name, ax, ay)
+            drawLabelPill(canvas, title, ax, ay)
         }
     }
 
     private fun drawHighlightAnchor(canvas: Canvas, id: EyePartId, color: Int) {
         val (ax, ay) = OpticsLogic.partAnchor(id)
-        val pulse = 1f + 0.15f * sin(animPhase * Math.PI * 2.0).toFloat()
+        val pulse = 1f + 0.16f * sin(animPhase * Math.PI * 2.0).toFloat()
+        paint.style = Paint.Style.FILL
+        paint.color = Color.argb(42, Color.red(color), Color.green(color), Color.blue(color))
+        canvas.drawCircle(x(ax), y(ay), r(0.044f * pulse), paint)
+
         strokePaint.color = color
-        strokePaint.strokeWidth = r(0.010f)
-        canvas.drawCircle(x(ax), y(ay), r(0.040f * pulse), strokePaint)
+        strokePaint.strokeWidth = r(0.009f)
+        canvas.drawCircle(x(ax), y(ay), r(0.038f * pulse), strokePaint)
+    }
+
+    private fun drawSmallTag(canvas: Canvas, label: String, ax: Float, ay: Float) {
+        textPaint.textSize = (r(0.027f) / zoomScale.coerceAtMost(1.5f)).coerceIn(18f, 28f)
+        val tw = textPaint.measureText(label)
+        val pad = r(0.018f)
+        val bw = tw + pad * 2f
+        val bh = textPaint.textSize * 1.55f
+        val cx = x(ax).coerceIn(bw * 0.5f + 8f, width - bw * 0.5f - 8f)
+        val cy = if (ay > 0.5f) y(ay) - r(0.048f) else y(ay) + r(0.052f)
+
+        rectF.set(cx - bw * 0.5f, cy - bh * 0.5f, cx + bw * 0.5f, cy + bh * 0.5f)
+        paint.style = Paint.Style.FILL
+        paint.color = 0xDD881337.toInt()
+        canvas.drawRoundRect(rectF, bh * 0.5f, bh * 0.5f, paint)
+        textPaint.color = Color.WHITE
+        val baseline = cy - (textPaint.descent() + textPaint.ascent()) * 0.5f
+        canvas.drawText(label, cx, baseline, textPaint)
     }
 
     private fun drawLabelPill(canvas: Canvas, title: String, ax: Float, ay: Float) {
-        textPaint.textSize = r(0.038f).coerceIn(26f, 40f)
-        val padX = r(0.030f)
+        textPaint.textSize = (r(0.036f) / zoomScale.coerceAtMost(1.45f)).coerceIn(24f, 38f)
+        val padX = r(0.028f)
         val textW = textPaint.measureText(title)
         val boxW = textW + padX * 2f
-        val boxH = textPaint.textSize * 1.72f
+        val boxH = textPaint.textSize * 1.70f
 
         var cx = x(ax)
-        var cy = y(ay) - r(0.078f)
-        if (cy - boxH * 0.5f < 8f) cy = y(ay) + r(0.082f)
-        cx = cx.coerceIn(boxW * 0.5f + 12f, width - boxW * 0.5f - 12f)
+        var cy = y(ay) - r(0.082f)
+        if (cy - boxH * 0.5f < 8f) cy = y(ay) + r(0.085f)
+        cx = cx.coerceIn(boxW * 0.5f + 10f, width - boxW * 0.5f - 10f)
+
+        // Leader line from pin to pill
+        strokePaint.color = 0xFF0284C7.toInt()
+        strokePaint.strokeWidth = r(0.005f)
+        canvas.drawLine(x(ax), y(ay), cx, cy, strokePaint)
 
         rectF.set(cx - boxW * 0.5f, cy - boxH * 0.5f, cx + boxW * 0.5f, cy + boxH * 0.5f)
         paint.style = Paint.Style.FILL
-        paint.color = 0xEB0F172A.toInt()
+        paint.color = 0xF00F172A.toInt()
         canvas.drawRoundRect(rectF, boxH * 0.5f, boxH * 0.5f, paint)
         strokePaint.color = 0xFF38BDF8.toInt()
         strokePaint.strokeWidth = r(0.006f)
@@ -288,22 +415,67 @@ class EyeDiagramView @JvmOverloads constructor(
         canvas.drawText(title, cx, baseline, textPaint)
     }
 
+    private fun screenToNormalized(sx: Float, sy: Float): Pair<Float, Float> {
+        val cx = width * 0.5f
+        val cy = height * 0.5f
+        val contentX = (sx - panX - cx) / zoomScale + cx
+        val contentY = (sy - panY - cy) / zoomScale + cy
+        return ((contentX - ox) / drawW) to ((contentY - oy) / drawH)
+    }
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (event.action == MotionEvent.ACTION_UP) {
-            val nx = (event.x - ox) / drawW
-            val ny = (event.y - oy) / drawH
-            val tapped = OpticsLogic.hitTestNormalized(nx, ny)
-            if (onTapCoordinates != null) {
-                performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                onTapCoordinates?.invoke(nx, ny, tapped)
-                return true
+        if (event.pointerCount > 1 || zoomScale > 1.03f) {
+            parent?.requestDisallowInterceptTouchEvent(true)
+        }
+        scaleDetector.onTouchEvent(event)
+        gestureDetector.onTouchEvent(event)
+
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = event.x
+                downY = event.y
+                lastTouchX = event.x
+                lastTouchY = event.y
+                wasMultiTouch = false
             }
-            if (tapped != null) {
-                performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                onPartTapped?.invoke(tapped)
-                return true
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                wasMultiTouch = true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!scaleDetector.isInProgress && event.pointerCount == 1 && zoomScale > 1.03f) {
+                    panX += event.x - lastTouchX
+                    panY += event.y - lastTouchY
+                    clampPan()
+                    invalidate()
+                }
+                lastTouchX = event.x
+                lastTouchY = event.y
+            }
+            MotionEvent.ACTION_UP -> {
+                val moved = hypot(event.x - downX, event.y - downY)
+                if (!wasMultiTouch && moved <= touchSlop * 1.4f) {
+                    val (nx, ny) = screenToNormalized(event.x, event.y)
+                    val tapped = OpticsLogic.hitTestNormalized(nx, ny)
+                    if (onTapCoordinates != null) {
+                        performClick()
+                        performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        onTapCoordinates?.invoke(nx, ny, tapped)
+                        return true
+                    }
+                    if (tapped != null) {
+                        performClick()
+                        performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        onPartTapped?.invoke(tapped)
+                        return true
+                    }
+                }
             }
         }
+        return true
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
         return true
     }
 }

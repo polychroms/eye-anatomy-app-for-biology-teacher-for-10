@@ -14,6 +14,9 @@ class ProgressStore {
     var bestBlitzScore: Int = 0
         private set
 
+    var bestDetectiveScore: Int = 0
+        private set
+
     private val discovered = mutableSetOf<String>()
     private val miniSolved = mutableSetOf<String>()
     private val labsDone = mutableSetOf<String>()
@@ -43,6 +46,10 @@ class ProgressStore {
         if (score > bestBlitzScore) bestBlitzScore = score
     }
 
+    fun recordDetectiveScore(score: Int) {
+        if (score > bestDetectiveScore) bestDetectiveScore = score
+    }
+
     fun recordExamScore(score: Int) {
         if (score > bestExamScore) bestExamScore = score
     }
@@ -52,6 +59,7 @@ class ProgressStore {
         "explorer_all" -> discovered.size >= EyeData.parts.size
         "lab_scientist" -> labsDone.size >= 4
         "pinpoint_ace" -> bestPinpointScore >= 6
+        "detective_ace" -> bestDetectiveScore >= 5
         "puzzle_master" -> puzzlesDone.size >= EyeData.orderPuzzles.size
         "perfect_10" -> bestExamScore >= 10
         else -> false
@@ -61,6 +69,7 @@ class ProgressStore {
         bestExamScore = 0
         bestPinpointScore = 0
         bestBlitzScore = 0
+        bestDetectiveScore = 0
         discovered.clear()
         miniSolved.clear()
         labsDone.clear()

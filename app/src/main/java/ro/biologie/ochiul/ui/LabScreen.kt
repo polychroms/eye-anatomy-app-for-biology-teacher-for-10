@@ -1,5 +1,7 @@
 package ro.biologie.ochiul.ui
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.view.View
 import android.widget.TextView
@@ -31,6 +33,7 @@ class LabScreen(
 
     // Lab 1: Pupil
     private val pupilSimView: PupilSimulatorView = root.findViewById(R.id.pupilSimView)
+    private val btnPupilFlash: MaterialButton = root.findViewById(R.id.btnPupilFlash)
     private val sliderLight: Slider = root.findViewById(R.id.sliderLight)
     private val tvPupilMetrics: TextView = root.findViewById(R.id.tvPupilMetrics)
     private val tvPupilExplain: TextView = root.findViewById(R.id.tvPupilExplain)
@@ -45,6 +48,7 @@ class LabScreen(
 
     // Lab 3: Blind Spot
     private val blindSpotView: BlindSpotView = root.findViewById(R.id.blindSpotView)
+    private val chipGroupBlindStyle: ChipGroup = root.findViewById(R.id.chipGroupBlindStyle)
     private val sliderBlindSpot: Slider = root.findViewById(R.id.sliderBlindSpot)
     private val btnBlindAuto: MaterialButton = root.findViewById(R.id.btnBlindAuto)
     private val btnBlindFound: MaterialButton = root.findViewById(R.id.btnBlindFound)
@@ -53,6 +57,7 @@ class LabScreen(
     // Lab 4: Photoreceptors
     private val photoreceptorView: PhotoreceptorView = root.findViewById(R.id.photoreceptorView)
     private val chipGroupPhotoMode: ChipGroup = root.findViewById(R.id.chipGroupPhotoMode)
+    private val chipGroupIshiharaPlate: ChipGroup = root.findViewById(R.id.chipGroupIshiharaPlate)
     private val tvPhotoExplain: TextView = root.findViewById(R.id.tvPhotoExplain)
 
     init {
@@ -63,9 +68,19 @@ class LabScreen(
         setupPhotoLab()
     }
 
+    fun onHidden() {
+        stopBlindAnimator()
+    }
+
+    private fun stopBlindAnimator() {
+        blindAnimator?.cancel()
+        blindAnimator = null
+        btnBlindAuto.text = "▶ Mișcă automat"
+    }
+
     private fun setupSwitcher() {
         chipGroupLabs.setOnCheckedStateChangeListener { _, checkedIds ->
-            blindAnimator?.cancel()
+            stopBlindAnimator()
             val id = checkedIds.firstOrNull() ?: R.id.chipLabPupil
             cardLabPupil.visibility = if (id == R.id.chipLabPupil) View.VISIBLE else View.GONE
             cardLabOptics.visibility = if (id == R.id.chipLabOptics) View.VISIBLE else View.GONE
@@ -76,6 +91,12 @@ class LabScreen(
 
     private fun setupPupilLab() {
         updatePupilReadout(sliderLight.value)
+        btnPupilFlash.setOnClickListener { pupilSimView.triggerFlash() }
+        pupilSimView.onFlashTriggered = {
+            tvPupilExplain.text =
+                "📸 Reflex fotomotor! La bliț puternic, mușchii CIRCULARI ai irisului strâng rapid pupila (mioză) în ~0,2 secunde ca să apere retina, apoi pupila revine treptat!"
+            if (store.markLabCompleted("pupil")) onProgressChanged()
+        }
         sliderLight.addOnChangeListener { _, value, fromUser ->
             pupilSimView.brightness01 = value
             updatePupilReadout(value)
@@ -88,6 +109,7 @@ class LabScreen(
                 R.id.chipIrisAmber -> 0xFFD97706.toInt()
                 else -> 0xFF0EA5E9.toInt()
             }
+            if (store.markLabCompleted("pupil")) onProgressChanged()
         }
     }
 
@@ -107,7 +129,7 @@ class LabScreen(
         tvPupilExplain.text = when {
             brightness < 0.30f -> "La întuneric, mușchii RADIARI ai irisului se contractă și dilată pupila (midriază) ca să lase cât mai multă lumină să ajungă pe retină."
             brightness > 0.72f -> "La lumină puternică, mușchii CIRCULARI ai irisului se contractă și micșorează pupila (mioză) pentru a proteja celulele fotoreceptoare din retină."
-            else -> "Irisul reglează automat diametrul pupilei ca diafragma unui aparat foto. Mișcă cursorul spre stânga sau dreapta!"
+            else -> "Irisul reglează automat diametrul pupilei ca diafragma unui aparat foto. Mișcă cursorul sau apasă pe ochi pentru un test cu bliț!"
         }
     }
 
@@ -144,65 +166,100 @@ class LabScreen(
         val near = opticsSimView.nearFactor01
         tvOpticsExplain.text = when (defect) {
             EyeDefect.NORMAL -> if (near > 0.6f) {
-                "Acomodare pentru APROAPE: mușchiul ciliar se contractă, iar cristalinul se BOMBEAZĂ pentru a aduce focarul exact pe retină."
+                "Acomodare pentru APROAPE: mușchiul ciliar se contractă, iar cristalinul se BOMBEAZĂ pentru a păstra scrisul „A B C 10” clar pe retină."
             } else {
                 "Acomodare pentru DEPARTE: mușchiul ciliar se relaxează, iar cristalinul se APLATIZEAZĂ pentru a focaliza clar pe retină."
             }
             EyeDefect.MIOPIE -> if (glasses) {
-                "Ochelari cu lentilă DIVERGENTĂ (biconcavă): razele sunt ușor depărtate înainte să intre în ochi, așa că imaginea se formează acum CLAR pe retină!"
+                "Ochelari cu lentilă DIVERGENTĂ (biconcavă): razele sunt ușor depărtate înainte să intre în ochi, iar tabla „A B C 10” devine din nou CLARĂ!"
             } else {
-                "MIOPIE: globul ocular este prea alungit sau cristalinul prea bombat. Imaginea se formează ÎNAINTEA retinei — vezi neclar la distanță! Activează ochelarii!"
+                "MIOPIE: globul ocular este prea alungit sau cristalinul prea bombat. Focarul cade ÎNAINTEA retinei — vezi în ceață la distanță! Activează ochelarii!"
             }
             EyeDefect.HIPERMETROPIE -> if (glasses) {
                 "Ochelari cu lentilă CONVERGENTĂ (biconvexă): razele sunt adunate mai devreme, mutând focarul din spatele retinei exact pe retină!"
             } else {
-                "HIPERMETROPIE: globul ocular este prea scurt. Razele ar focaliza ÎN SPATELE retinei — obosești repede când citești de aproape! Activează ochelarii!"
+                "HIPERMETROPIE: globul ocular este prea scurt. Razele ar focaliza ÎN SPATELE retinei — scrisul de aproape apare neclar! Activează ochelarii!"
             }
         }
     }
 
     private fun setupBlindSpotLab() {
-        sliderBlindSpot.addOnChangeListener { _, value, _ ->
+        chipGroupBlindStyle.setOnCheckedStateChangeListener { _, checkedIds ->
+            blindSpotView.targetStyle = when (checkedIds.firstOrNull()) {
+                R.id.chipBlindLine -> BlindSpotView.TargetStyle.BROKEN_LINE
+                else -> BlindSpotView.TargetStyle.SUN
+            }
+            if (store.markLabCompleted("blind_spot")) onProgressChanged()
+        }
+        sliderBlindSpot.addOnChangeListener { _, value, fromUser ->
+            if (fromUser && blindAnimator?.isRunning == true) {
+                stopBlindAnimator()
+            }
             blindSpotView.dotProgress01 = value
         }
         btnBlindAuto.setOnClickListener {
-            blindAnimator?.cancel()
+            if (blindAnimator?.isRunning == true) {
+                stopBlindAnimator()
+                return@setOnClickListener
+            }
+            btnBlindAuto.text = "⏹ Oprește"
             blindAnimator = ValueAnimator.ofFloat(0.05f, 0.95f).apply {
-                duration = 5500L
+                duration = 4800L
+                repeatCount = 1
+                repeatMode = ValueAnimator.REVERSE
                 addUpdateListener { anim ->
-                    val v = anim.animatedValue as Float
+                    val v = (anim.animatedValue as Float).coerceIn(0f, 1f)
                     sliderBlindSpot.value = v
                     blindSpotView.dotProgress01 = v
                 }
+                addListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator) {
+                        btnBlindAuto.text = "▶ Mișcă automat"
+                    }
+                })
                 start()
             }
         }
         btnBlindFound.setOnClickListener {
-            store.markLabCompleted("blind_spot")
-            onProgressChanged()
+            if (store.markLabCompleted("blind_spot")) onProgressChanged()
             btnBlindFound.text = "✓ Experiment complet!"
         }
     }
 
     private fun setupPhotoLab() {
-        updatePhotoText(PhotoreceptorView.Mode.DAY_CONES)
+        updatePhotoText()
         chipGroupPhotoMode.setOnCheckedStateChangeListener { _, checkedIds ->
-            val mode = when (checkedIds.firstOrNull()) {
+            photoreceptorView.mode = when (checkedIds.firstOrNull()) {
                 R.id.chipPhotoNight -> PhotoreceptorView.Mode.NIGHT_RODS
                 R.id.chipPhotoDalton -> PhotoreceptorView.Mode.DALTONISM
                 else -> PhotoreceptorView.Mode.DAY_CONES
             }
-            photoreceptorView.mode = mode
-            updatePhotoText(mode)
+            updatePhotoText()
+            if (store.markLabCompleted("photoreceptors")) onProgressChanged()
+        }
+        chipGroupIshiharaPlate.setOnCheckedStateChangeListener { _, checkedIds ->
+            photoreceptorView.plate = when (checkedIds.firstOrNull()) {
+                R.id.chipPlate42 -> PhotoreceptorView.Plate.PLATE_42
+                R.id.chipPlate12 -> PhotoreceptorView.Plate.PLATE_12
+                else -> PhotoreceptorView.Plate.PLATE_74
+            }
+            updatePhotoText()
             if (store.markLabCompleted("photoreceptors")) onProgressChanged()
         }
     }
 
-    private fun updatePhotoText(mode: PhotoreceptorView.Mode) {
-        tvPhotoExplain.text = when (mode) {
-            PhotoreceptorView.Mode.DAY_CONES -> "ZIUA: Celulele cu CONURI (roșu, verde, albastru) sunt active! Citești ușor numărul „74” format din buline roșii-portocalii pe fond verde."
-            PhotoreceptorView.Mode.NIGHT_RODS -> "NOAPTEA: Conurile nu au destulă lumină și „dorm”. Celulele cu BASTONAȘE preiau controlul — vezi contururile foarte bine, dar în nuanțe de gri!"
-            PhotoreceptorView.Mode.DALTONISM -> "DALTONISM (roșu-verde): Dacă unele conuri lipsesc sau nu funcționează corect, roșul și verdele par aproape identice, iar numărul „74” devine invizibil!"
+    private fun updatePhotoText() {
+        val mode = photoreceptorView.mode
+        val plate = photoreceptorView.plate
+        tvPhotoExplain.text = when {
+            plate.isControlPlate && mode == PhotoreceptorView.Mode.DALTONISM ->
+                "PLANȘA DE CONTROL „12”: Are contrast albastru-portocaliu puternic, așa că ESTE VIZIBILĂ chiar și pentru persoanele cu daltonism roșu-verde!"
+            mode == PhotoreceptorView.Mode.DAY_CONES ->
+                "ZIUA: Celulele cu CONURI (roșu, verde, albastru) sunt active! Citești clar numărul „${plate.digits}” din cercul cu buline."
+            mode == PhotoreceptorView.Mode.NIGHT_RODS ->
+                "NOAPTEA: Conurile nu au destulă lumină. Celulele cu BASTONAȘE preiau vederea — distingi luminozitatea, dar totul pare în nuanțe de gri!"
+            else ->
+                "DALTONISM (roșu-verde): Conurile pentru roșu/verde confundă nuanțele apropiate, iar numărul „${plate.digits}” devine aproape imposibil de distins!"
         }
     }
 }

@@ -5,21 +5,21 @@ Aplicație Android interactivă în limba română pentru elevii de **clasa a VI
 ## Funcționalități
 
 - **🔍 Explorator anatomic interactiv**:
-  - Secțiune sagitală detaliată prin globul ocular cu **14 structuri interactive** (*Sclerotică, Cornee, Coroidă, Corp ciliar, Iris, Pupilă, Umoare apoasă, Cristalin, Umoare vitroasă, Retină, Pată galbenă, Pată oarbă, Nerv optic, Organe anexe*).
-  - Filtre pe straturi (*Cele 3 tunici*, *Medii transparente*, *Organe anexe*).
-  - Simulare animată **Drumul luminii** cu formarea imaginii reale, mai mici și răsturnate pe retină + impulsul nervos spre creier.
+  - Secțiune sagitală detaliată prin globul ocular cu **14 structuri interactive**, zoom cu 2 degete (pinch-to-zoom) și filtre pe straturi (*Cele 3 tunici*, *Medii transparente*, *Organe anexe*).
+  - Analogii intuitive cu **aparatul foto** pentru fiecare structură + simulare animată **Drumul luminii** și impulsul nervos spre creier.
   - Mini-întrebare de verificare rapidă pentru fiecare structură.
 - **🧪 Laborator (4 simulatoare interactive)**:
-  1. **Reflexul pupilar & Irisul**: controlează intensitatea luminii și observă contracția mușchilor circulari/radiari ai irisului (mioză / midriază) și schimbarea culorii irisului.
-  2. **Acomodarea & Defectele de vedere**: miopie, hipermetropie, bombarea cristalinului și corectarea cu lentile divergente / convergente.
-  3. **Experimentul Petei Oarbe**: test practic direct pe ecranul telefonului.
-  4. **Conuri, Bastonașe & Daltonism**: vedere diurnă color, vedere nocturnă alb-negru și test Ishihara („74”) în simulare de daltonism roșu-verde.
-- **🎮 4 Moduri de Joc & Quiz**:
-  1. **Atinge Structura pe Ochi** — identifică structurile direct pe desenul fără etichete.
-  2. **Quiz Fulger (60s)** — întrebări rapide cu sistem de combo.
-  3. **Ordonează Drumul!** — puzzle-uri tactile cu drumul luminii, cele 3 tunici, impulsul nervos și corectarea miopiei.
-  4. **Testul Final** — test complet de 10 întrebări cu explicații.
-- **📘 Fișă de Recapitulare & Progres**: sinteză rapidă pentru test/teză și 6 insigne de colecționat.
+  1. **Reflexul pupilar & Irisul**: controlează lumina, schimbă culoarea irisului și declanșează **testul cu bliț** (reflexul fotomotor).
+  2. **Acomodarea & Defectele de vedere**: miopie, hipermetropie, bombarea cristalinului, ochelari cu lentile divergente / convergente și previzualizare live **„Cum vede elevul”**.
+  3. **Experimentul Petei Oarbe**: test practic pe ecran (dispariția soarelui + **iluzia liniei unite** de către creier).
+  4. **Conuri, Bastonașe & Daltonism**: vedere diurnă, nocturnă și 3 planșe Ishihara („74”, „42” și planșa de control „12”).
+- **🎮 5 Moduri de Joc & Quiz**:
+  1. **Atinge Structura pe Ochi** — identifică structurile direct pe diagrama fără etichete.
+  2. **Detectivul Oftalmolog** — 6 cazuri clinice de pacienți cărora le pui diagnosticul corect.
+  3. **Quiz Fulger (60s)** — întrebări contra-cronometru cu combo.
+  4. **Ordonează Drumul!** — 4 puzzle-uri logice interactive.
+  5. **Testul Final (10 întrebări)** — test complet cu explicații și confetti la scoruri mari.
+- **📘 Cartonașe Rapide, Fișă & Insigne**: 8 cartonașe interactive (atinge ca să întorci), sinteză completă și 7 insigne de sesiune (fără stocare pe disc sau permisiuni de rețea).
 
 ## Descărcare APK
 
@@ -29,9 +29,4 @@ Descarcă ultima versiune gata de instalare din secțiunea [**Releases**](https:
 
 ```bash
 ./gradlew testDebugUnitTest assembleDebug
-```
-
-Pentru release semnat:
-```bash
-KEYSTORE_PATH=/cale/spre/keystore.jks KEYSTORE_PASSWORD=... KEY_ALIAS=... KEY_PASSWORD=... ./gradlew assembleRelease
 ```

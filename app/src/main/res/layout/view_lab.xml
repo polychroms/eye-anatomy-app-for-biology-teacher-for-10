@@ -60,7 +60,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            app:cardCornerRadius="18dp"
+            app:cardBackgroundColor="@color/bg_card"
+            app:cardCornerRadius="20dp"
             app:cardElevation="3dp">
 
             <LinearLayout
@@ -69,19 +70,42 @@
                 android:orientation="vertical"
                 android:padding="14dp">
 
-                <TextView
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Experiment 1: Controlează lumina &amp; irisul"
-                    android:textColor="@color/text_primary"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <ro.biologie.ochiul.views.PupilSimulatorView
-                    android:id="@+id/pupilSimView"
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Experiment 1: Lumina &amp; Irisul"
+                        android:textColor="@color/text_primary"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPupilFlash"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:text="📸 Test Bliț"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp" />
+                    android:layout_marginTop="10dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <ro.biologie.ochiul.views.PupilSimulatorView
+                        android:id="@+id/pupilSimView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+                </com.google.android.material.card.MaterialCardView>
 
                 <TextView
                     android:id="@+id/tvPupilMetrics"
@@ -170,8 +194,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:background="@color/primary_soft"
-                    android:padding="10dp"
+                    android:background="@drawable/bg_callout_blue"
+                    android:padding="12dp"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -184,7 +208,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:visibility="gone"
-            app:cardCornerRadius="18dp"
+            app:cardBackgroundColor="@color/bg_card"
+            app:cardCornerRadius="20dp"
             app:cardElevation="3dp">
 
             <LinearLayout
@@ -201,11 +226,18 @@
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
-                <ro.biologie.ochiul.views.OpticsSimulatorView
-                    android:id="@+id/opticsSimView"
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp" />
+                    android:layout_marginTop="10dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <ro.biologie.ochiul.views.OpticsSimulatorView
+                        android:id="@+id/opticsSimView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+                </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/chipGroupDefect"
@@ -277,8 +309,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:background="@color/secondary_soft"
-                    android:padding="10dp"
+                    android:background="@drawable/bg_callout_teal"
+                    android:padding="12dp"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -291,7 +323,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:visibility="gone"
-            app:cardCornerRadius="18dp"
+            app:cardBackgroundColor="@color/bg_card"
+            app:cardCornerRadius="20dp"
             app:cardElevation="3dp">
 
             <LinearLayout
@@ -312,15 +345,45 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="1. Ține telefonul la ~25 cm de față.\n2. Acoperă ochiul STÂNG cu palma.\n3. Cu ochiul DREPT privește fix crucea (+) și mișcă încet bulina galbenă!"
+                    android:text="1. Ține telefonul la ~25 cm de față.\n2. Acoperă ochiul STÂNG cu palma.\n3. Cu ochiul DREPT privește fix crucea (+) și mișcă încet ținta!"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
 
-                <ro.biologie.ochiul.views.BlindSpotView
-                    android:id="@+id/blindSpotView"
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupBlindStyle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp" />
+                    android:layout_marginTop="6dp"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipBlindSun"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="☀️ Soarele dispare" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipBlindLine"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🪄 Iluzia liniei unite" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <ro.biologie.ochiul.views.BlindSpotView
+                        android:id="@+id/blindSpotView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+                </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sliderBlindSpot"
@@ -350,16 +413,16 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:text="A dispărut! ✓" />
+                        android:text="Am văzut! ✓" />
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:background="@color/purple_soft"
-                    android:padding="10dp"
-                    android:text="De ce dispare? Când imaginea bulinei cade exact pe Pata Oarbă (locul de ieșire al nervului optic), acolo nu există conuri sau bastonașe. Creierul „umple” spațiul cu fundalul închis!"
+                    android:background="@drawable/bg_callout_purple"
+                    android:padding="12dp"
+                    android:text="De ce se întâmplă asta? Pe Pata Oarbă (locul de ieșire al nervului optic) nu există conuri sau bastonașe. Creierul „ghicește” ce lipsește: ascunde soarele cu fundalul închis sau unește cele două bucăți de linie!"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -373,7 +436,8 @@
             android:layout_marginTop="10dp"
             android:layout_marginBottom="16dp"
             android:visibility="gone"
-            app:cardCornerRadius="18dp"
+            app:cardBackgroundColor="@color/bg_card"
+            app:cardCornerRadius="20dp"
             app:cardElevation="3dp">
 
             <LinearLayout
@@ -390,11 +454,18 @@
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
-                <ro.biologie.ochiul.views.PhotoreceptorView
-                    android:id="@+id/photoreceptorView"
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp" />
+                    android:layout_marginTop="10dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <ro.biologie.ochiul.views.PhotoreceptorView
+                        android:id="@+id/photoreceptorView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+                </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/chipGroupPhotoMode"
@@ -426,13 +497,42 @@
                         android:text="🎭 Daltonism" />
                 </com.google.android.material.chip.ChipGroup>
 
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupIshiharaPlate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipPlate74"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Planșa „74”" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipPlate42"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Planșa „42”" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipPlate12"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Planșa „12” (Control)" />
+                </com.google.android.material.chip.ChipGroup>
+
                 <TextView
                     android:id="@+id/tvPhotoExplain"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:background="@color/amber_soft"
-                    android:padding="10dp"
+                    android:background="@drawable/bg_callout_amber"
+                    android:padding="12dp"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp" />
             </LinearLayout>

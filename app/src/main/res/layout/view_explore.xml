@@ -74,8 +74,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="3dp">
+            app:cardCornerRadius="20dp"
+            app:cardElevation="3dp"
+            app:strokeColor="@color/divider"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -90,17 +92,31 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingHorizontal="12dp"
-                    android:paddingVertical="6dp">
+                    android:paddingVertical="4dp">
 
                     <TextView
                         android:id="@+id/tvDiscoveredCount"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:text="Atinge o parte a ochiului (0/14)"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="🔍 Zoom cu 2 degete"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnResetZoom"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="8dp"
+                        android:text="🔍 100%"
+                        android:textSize="11sp"
+                        android:visibility="gone" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switchLightRays"
@@ -132,7 +148,7 @@
                 app:singleLine="true" />
         </HorizontalScrollView>
 
-        <!-- Part Details + Mini Check Card -->
+        <!-- Part Details + Camera Analogy + Mini Check Card -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardPartDetails"
             android:layout_width="match_parent"
@@ -140,8 +156,10 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="16dp"
             app:cardBackgroundColor="@color/bg_card"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="2dp">
+            app:cardCornerRadius="20dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/divider"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -159,7 +177,7 @@
                         android:id="@+id/tvPartBadge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@color/primary_soft"
+                        android:background="@drawable/bg_callout_blue"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="4dp"
                         android:text="Tunica externă"
@@ -189,15 +207,27 @@
                     android:layout_marginTop="8dp"
                     android:text="Corneea"
                     android:textColor="@color/text_primary"
-                    android:textSize="21sp"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvPartAnalogy"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_callout_teal"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="6dp"
+                    android:textColor="#0F766E"
+                    android:textSize="12.5sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvPartSummary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:lineSpacingMultiplier="1.2"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingMultiplier="1.22"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp" />
 
@@ -205,9 +235,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@color/amber_soft"
+                    android:background="@drawable/bg_callout_amber"
                     android:orientation="vertical"
-                    android:padding="10dp">
+                    android:padding="12dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -221,7 +251,7 @@
                         android:id="@+id/tvPartFunFact"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_marginTop="3dp"
                         android:textColor="#78350F"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -259,6 +289,32 @@
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
+
+                <!-- Quick Prev / Next Tour Buttons -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPrevPart"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:text="◀ Anterioară" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnNextPart"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:text="Următoarea ▶" />
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
