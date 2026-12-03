@@ -178,13 +178,9 @@ class LabScreen(
             }
         }
         btnBlindFound.setOnClickListener {
-            val newly = store.markLabCompleted("blind_spot")
-            if (newly) {
-                onProgressChanged()
-                btnBlindFound.text = "✓ Descoperit (+25 XP)!"
-            } else {
-                btnBlindFound.text = "✓ Experiment complet!"
-            }
+            store.markLabCompleted("blind_spot")
+            onProgressChanged()
+            btnBlindFound.text = "✓ Experiment complet!"
         }
     }
 

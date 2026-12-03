@@ -105,7 +105,7 @@ class ExploreScreen(
         tvPartName.text = part.name
         tvPartSummary.text = part.summary
         tvPartFunFact.text = part.funFact
-        tvPartStatus.text = if (newlyDiscovered) "★ Nou! +10 XP" else "✓ Descoperit"
+        tvPartStatus.text = if (newlyDiscovered) "★ Nou descoperit!" else "✓ Descoperit"
 
         tvMiniQuestion.text = part.miniQuestion
         tvMiniFeedback.visibility = View.GONE
@@ -145,7 +145,7 @@ class ExploreScreen(
             val bonus = store.markMiniQuizSolved(id)
             if (bonus) onProgressChanged()
             tvMiniFeedback.setTextColor(context.getColor(R.color.success))
-            tvMiniFeedback.text = if (bonus) "Corect! +15 XP! 🎉" else "Corect! Foarte bine!"
+            tvMiniFeedback.text = "Corect! Foarte bine! 🎉"
         } else {
             tvMiniFeedback.setTextColor(context.getColor(R.color.coral))
             tvMiniFeedback.text = "Mai citește descrierea de mai sus și încearcă din nou!"

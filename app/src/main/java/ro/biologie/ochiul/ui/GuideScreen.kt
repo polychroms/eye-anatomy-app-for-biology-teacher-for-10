@@ -24,7 +24,7 @@ class GuideScreen(
         btnResetProgress.setOnClickListener {
             MaterialAlertDialogBuilder(context)
                 .setTitle("Resetezi progresul?")
-                .setMessage("Toate punctele XP, insignele și notele salvate vor fi șterse.")
+                .setMessage("Toate insignele și progresul salvat vor fi șterse.")
                 .setNegativeButton("Anulează", null)
                 .setPositiveButton("Resetează") { _, _ ->
                     store.resetAll()
@@ -37,14 +37,12 @@ class GuideScreen(
     }
 
     fun refresh() {
-        val gradeStr = if (store.bestExamGrade > 0) "${store.bestExamGrade}/10" else "neîncercat"
+        val examStr = if (store.bestExamScore > 0) "${store.bestExamScore}/10" else "neîncercat"
         tvGuideStats.text = """
-            ⚡ Experiență totală: ${store.xp} XP
             👁️ Structuri descoperite: ${store.discoveredParts().size} / ${EyeData.parts.size}
             🧪 Experimente în Laborator: ${store.completedLabs().size} / 4
             🧩 Puzzle-uri rezolvate: ${store.solvedPuzzles().size} / ${EyeData.orderPuzzles.size}
-            🏆 Cea mai bună notă la test: $gradeStr
-            🎓 Notă estimată curentă: ${store.estimatedNota()} / 10
+            🏆 Record Test Final: $examStr
         """.trimIndent()
 
         badgesContainer.removeAllViews()

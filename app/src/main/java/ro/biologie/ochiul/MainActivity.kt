@@ -6,6 +6,7 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import ro.biologie.ochiul.data.EyeData
 import ro.biologie.ochiul.data.ProgressStore
 import ro.biologie.ochiul.ui.ExploreScreen
 import ro.biologie.ochiul.ui.GuideScreen
@@ -15,8 +16,7 @@ import ro.biologie.ochiul.ui.QuizScreen
 class MainActivity : AppCompatActivity() {
 
     private lateinit var store: ProgressStore
-    private lateinit var tvHeaderXp: TextView
-    private lateinit var tvHeaderNota: TextView
+    private lateinit var tvHeaderProgress: TextView
 
     private lateinit var exploreView: View
     private lateinit var labView: View
@@ -33,8 +33,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         store = ProgressStore(this)
-        tvHeaderXp = findViewById(R.id.tvHeaderXp)
-        tvHeaderNota = findViewById(R.id.tvHeaderNota)
+        tvHeaderProgress = findViewById(R.id.tvHeaderProgress)
 
         exploreView = findViewById(R.id.includeExplore)
         labView = findViewById(R.id.includeLab)
@@ -82,7 +81,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshHeader() {
-        tvHeaderXp.text = "⚡ ${store.xp} XP"
-        tvHeaderNota.text = "Nota ${store.estimatedNota()}"
+        tvHeaderProgress.text = "${store.discoveredParts().size} / ${EyeData.parts.size} structuri"
     }
 }

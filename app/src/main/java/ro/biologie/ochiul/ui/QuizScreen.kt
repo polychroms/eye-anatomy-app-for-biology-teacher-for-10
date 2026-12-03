@@ -93,10 +93,10 @@ class QuizScreen(
     }
 
     fun refreshSummary() {
-        val grade = store.bestExamGrade
-        val gradeStr = if (grade > 0) "Nota $grade/10" else "neîncercat"
+        val best = store.bestExamScore
+        val examStr = if (best > 0) "$best/10" else "neîncercat"
         tvQuizBestSummary.text =
-            "Cea mai bună notă la test: $gradeStr • Record Atinge pe Ochi: ${store.bestPinpointScore}/8"
+            "Record Test Final: $examStr • Record Atinge pe Ochi: ${store.bestPinpointScore}/8"
     }
 
     // --- MODE 1: PINPOINT ON EYE ---
@@ -160,7 +160,7 @@ class QuizScreen(
                 showResult(
                     title = "🎯 Atinge Structura pe Ochi",
                     bigScore = "$score / ${pinpointTargets.size}",
-                    desc = "Ai câștigat +${score * 8} XP! ${if (score >= 6) "Insigna „Țintaș de Precizie” deblocată!" else "Mai exersează în Explorator pentru 6+!"}"
+                    desc = if (score >= 6) "Insigna „Țintaș de Precizie” deblocată!" else "Mai exersează în Explorator pentru 6+!"
                 )
             }
         }
@@ -190,7 +190,7 @@ class QuizScreen(
                     showResult(
                         title = "⚡ Timpul a expirat!",
                         bigScore = "$score puncte",
-                        desc = "Combo maxim: 🔥 x$maxCombo • Ai primit +${score * 5} XP!"
+                        desc = "Combo maxim: 🔥 x$maxCombo"
                     )
                 }
             }
@@ -287,7 +287,7 @@ class QuizScreen(
 
         btnQuizNext.visibility = View.VISIBLE
         btnQuizNext.text = if (!isBlitz && currentIndex + 1 == questionDeck.size) {
-            "Calculează Nota →"
+            "Vezi rezultatul →"
         } else {
             "Următoarea →"
         }
@@ -298,19 +298,18 @@ class QuizScreen(
     }
 
     private fun finishExam() {
-        val grade = OpticsLogic.calculateRomanianGrade(score, questionDeck.size)
-        store.recordExamGrade(grade)
+        store.recordExamScore(score)
         onProgressChanged()
         val msg = when {
-            grade == 10 -> "Excepțional! Ești pregătit(ă) de NOTA 10 la doamna/domnul profesor de biologie! 🎓"
-            grade >= 8 -> "Foarte bine! Mai ai puțin până la 10 — aruncă o privire pe Fișa de Recapitulare!"
-            grade >= 5 -> "Bine, ai trecut! Încearcă Exploratorul și Laboratorul ca să urci spre 9–10!"
-            else -> "Început bun! Explorează diagrama ochiului și revino pentru o notă mult mai mare!"
+            score == 10 -> "Excepțional! Ai răspuns perfect la toate întrebările de biologie! 🎓"
+            score >= 8 -> "Foarte bine! Mai ai puțin până la 10/10 — aruncă o privire pe Fișa de Recapitulare!"
+            score >= 5 -> "Bine! Încearcă Exploratorul și Laboratorul ca să urci spre 9–10 corecte!"
+            else -> "Început bun! Explorează diagrama ochiului și revino pentru un scor mult mai mare!"
         }
         showResult(
-            title = "🏆 Diplomă la Biologie",
-            bigScore = "Nota $grade / 10",
-            desc = "Ai răspuns corect la $score din ${questionDeck.size} întrebări (+${grade * 10} XP).\n$msg"
+            title = "🏆 Rezultat Test Final",
+            bigScore = "$score / ${questionDeck.size}",
+            desc = "Ai răspuns corect la $score din ${questionDeck.size} întrebări.\n$msg"
         )
     }
 

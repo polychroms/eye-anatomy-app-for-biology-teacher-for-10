@@ -2,7 +2,6 @@ package ro.biologie.ochiul.data
 
 import kotlin.math.abs
 import kotlin.math.hypot
-import kotlin.math.roundToInt
 
 /**
  * Pure geometry and physiological simulation math calibrated to the 1200x896
@@ -182,24 +181,6 @@ object OpticsLogic {
                 else RETINA_BACK_X + (0.075f + near * 0.055f)
             }
         }
-    }
-
-    fun calculateRomanianGrade(correct: Int, total: Int): Int {
-        if (total <= 0 || correct <= 0) return 1
-        return ((correct.toDouble() / total.toDouble()) * 10.0).roundToInt().coerceIn(1, 10)
-    }
-
-    fun estimateOverallNota(
-        discoveredCount: Int,
-        totalParts: Int,
-        bestExamGrade: Int,
-        labsDone: Int
-    ): Int {
-        val exploreShare = if (totalParts > 0) (discoveredCount.toFloat() / totalParts).coerceIn(0f, 1f) else 0f
-        val labShare = (labsDone / 4f).coerceIn(0f, 1f)
-        val examShare = (bestExamGrade / 10f).coerceIn(0f, 1f)
-        val raw = 4f + exploreShare * 2.5f + labShare * 1.5f + examShare * 2.0f
-        return maxOf(bestExamGrade, raw.roundToInt()).coerceIn(4, 10)
     }
 
     private fun distanceToSegmentAspect(

@@ -31,7 +31,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Cea mai bună notă la test: —"
+                android:text="Record Test Final: —"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
@@ -143,7 +143,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Mode 4: Test Nota 10 -->
+            <!-- Mode 4: Test Final -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/btnModeExam"
                 android:layout_width="match_parent"
@@ -165,7 +165,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🏆 Testul pentru Nota 10"
+                        android:text="🏆 Testul Final (10 întrebări)"
                         android:textColor="@color/primary_dark"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -174,7 +174,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="10 întrebări ca la teză (anatomie, mit/adevăr și cazuri practice). Primești nota de la 1 la 10 și diplomă!"
+                        android:text="10 întrebări complete de anatomie, mit/adevăr și cazuri practice cu explicații!"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -313,7 +313,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Nota 10!"
+                        android:text="10 / 10"
                         android:textColor="@color/primary_dark"
                         android:textSize="30sp"
                         android:textStyle="bold" />

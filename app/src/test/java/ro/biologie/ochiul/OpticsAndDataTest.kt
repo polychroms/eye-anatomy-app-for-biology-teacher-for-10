@@ -94,14 +94,4 @@ class OpticsAndDataTest {
             0.001f
         )
     }
-
-    @Test
-    fun `romanian grade and progress estimation stay within school bounds`() {
-        assertEquals(1, OpticsLogic.calculateRomanianGrade(0, 10))
-        assertEquals(5, OpticsLogic.calculateRomanianGrade(5, 10))
-        assertEquals(10, OpticsLogic.calculateRomanianGrade(10, 10))
-
-        assertEquals(4, OpticsLogic.estimateOverallNota(0, 14, 0, 0))
-        assertEquals(10, OpticsLogic.estimateOverallNota(14, 14, 10, 4))
-    }
 }

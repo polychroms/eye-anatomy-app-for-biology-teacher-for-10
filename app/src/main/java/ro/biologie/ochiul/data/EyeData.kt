@@ -489,6 +489,6 @@ object EyeData {
         BadgeDef("lab_scientist", "🧪", "Oftalmolog Junior", "Încearcă toate cele 4 experimente din Laborator"),
         BadgeDef("pinpoint_ace", "🎯", "Țintaș de Precizie", "Găsește corect 6+ structuri la „Atinge pe Ochi”"),
         BadgeDef("puzzle_master", "🧩", "Arhitectul Vederii", "Rezolvă toate cele 4 secvențe din „Ordonează”"),
-        BadgeDef("nota_10", "🏆", "Nota 10 la Biologie!", "Obține nota 10 la Testul Final")
+        BadgeDef("perfect_10", "🏆", "10 din 10!", "Răspunde corect la toate 10 întrebările din Testul Final")
     )
 }
