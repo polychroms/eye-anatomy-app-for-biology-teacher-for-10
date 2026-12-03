@@ -18,6 +18,23 @@ class OpticsAndDataTest {
     }
 
     @Test
+    fun `pinpoint quiz grants thumb-width tolerance without false positives`() {
+        for (part in EyeData.parts) {
+            val (ax, ay) = OpticsLogic.partAnchor(part.id)
+            assertTrue(OpticsLogic.isQuizTapCorrect(ax, ay, part.id))
+        }
+        // Slightly off-center on choroid edge still accepted as Coroida
+        assertTrue(OpticsLogic.isQuizTapCorrect(0.600f, 0.132f, EyePartId.COROIDA))
+        // Tapping macula when asked for Retina is valid (macula is part of retina)
+        assertTrue(OpticsLogic.isQuizTapCorrect(0.753f, 0.498f, EyePartId.RETINA))
+        // Tapping lacrimal gland or lower rectus muscle accepted as Anexe
+        assertTrue(OpticsLogic.isQuizTapCorrect(0.285f, 0.185f, EyePartId.ANEXE))
+        assertTrue(OpticsLogic.isQuizTapCorrect(0.465f, 0.910f, EyePartId.ANEXE))
+        // Far away tap on cornea must NOT pass as Nerv Optic
+        assertFalse(OpticsLogic.isQuizTapCorrect(0.163f, 0.495f, EyePartId.NERV_OPTIC))
+    }
+
+    @Test
     fun `all 14 anatomical parts and quiz decks are valid and non-empty`() {
         assertEquals(14, EyeData.parts.size)
         assertEquals(EyePartId.entries.size, EyeData.parts.map { it.id }.toSet().size)

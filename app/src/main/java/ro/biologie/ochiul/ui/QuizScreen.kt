@@ -74,7 +74,9 @@ class QuizScreen(
         }
 
         eyeDiagramQuiz.showLabels = false
-        eyeDiagramQuiz.onPartTapped = { tapped -> handlePinpointTap(tapped) }
+        eyeDiagramQuiz.onTapCoordinates = { nx, ny, directHit ->
+            handlePinpointTap(nx, ny, directHit)
+        }
 
         refreshSummary()
     }
@@ -121,11 +123,14 @@ class QuizScreen(
         btnQuizNext.visibility = View.GONE
     }
 
-    private fun handlePinpointTap(tapped: EyePartId) {
+    private fun handlePinpointTap(nx: Float, ny: Float, directHit: EyePartId?) {
         if (activeMode != Mode.PINPOINT || answeredCurrent) return
-        answeredCurrent = true
         val target = pinpointTargets[currentIndex]
-        val isCorrect = tapped == target.id
+        val isCorrect = OpticsLogic.isQuizTapCorrect(nx, ny, target.id)
+        // Ignore stray taps on empty white margin unless close to target
+        if (!isCorrect && directHit == null) return
+
+        answeredCurrent = true
         if (isCorrect) score++
 
         eyeDiagramQuiz.quizHighlightPart = target.id
@@ -137,7 +142,7 @@ class QuizScreen(
             tvQuizExplain.setBackgroundColor(context.getColor(R.color.success_soft))
             tvQuizExplain.text = "✓ Bravo! Ai găsit exact ${target.name}!"
         } else {
-            val tappedName = EyeData.partById(tapped).name
+            val tappedName = directHit?.let { EyeData.partById(it).name } ?: "altă zonă"
             tvQuizExplain.setBackgroundColor(context.getColor(R.color.coral_soft))
             tvQuizExplain.text =
                 "Ai atins „$tappedName”. Cercul roșu arată unde este ${target.name}."

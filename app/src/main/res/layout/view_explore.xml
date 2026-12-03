@@ -80,16 +80,17 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/bg_lab_canvas"
+                android:background="@color/bg_card"
                 android:orientation="vertical">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="#F8FAFC"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingHorizontal="12dp"
-                    android:paddingTop="10dp">
+                    android:paddingVertical="6dp">
 
                     <TextView
                         android:id="@+id/tvDiscoveredCount"
@@ -97,15 +98,16 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Atinge o parte a ochiului (0/14)"
-                        android:textColor="#CBD5E1"
-                        android:textSize="12sp" />
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switchLightRays"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Raze lumină"
-                        android:textColor="#FDE047"
+                        android:textColor="@color/primary_dark"
                         android:textSize="12sp" />
                 </LinearLayout>
 
