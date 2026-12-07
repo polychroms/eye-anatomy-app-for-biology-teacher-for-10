@@ -20,7 +20,7 @@ Aplicație Android interactivă în limba română pentru elevii de **clasa a VI
   3. **Quiz Fulger (60s)** — întrebări contra-cronometru cu combo.
   4. **Ordonează Drumul!** — 4 puzzle-uri logice interactive.
   5. **Testul Final (10 întrebări)** — test complet cu explicații și confetti la scoruri mari.
-- **📘 Cartonașe Rapide, Fișă & Insigne**: 8 cartonașe interactive (atinge ca să întorci), sinteză completă și 7 insigne de sesiune (fără stocare pe disc sau permisiuni de rețea).
+- **📘 Cartonașe Rapide, Fișă, Insigne & Actualizări**: 8 cartonașe interactive (atinge ca să întorci), sinteză completă, 7 insigne de sesiune (fără stocare persistentă pe disc) și verificare automată / manuală de actualizări din GitHub Releases.
 
 ## Descărcare APK
 

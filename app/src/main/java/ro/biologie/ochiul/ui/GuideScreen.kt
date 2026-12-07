@@ -10,10 +10,12 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import ro.biologie.ochiul.R
 import ro.biologie.ochiul.data.EyeData
 import ro.biologie.ochiul.data.ProgressStore
+import ro.biologie.ochiul.update.AppUpdater
 
 class GuideScreen(
     private val root: View,
     private val store: ProgressStore,
+    private val updater: AppUpdater,
     private val onProgressReset: () -> Unit
 ) {
     private val context: Context = root.context
@@ -27,6 +29,8 @@ class GuideScreen(
 
     private val tvGuideStats: TextView = root.findViewById(R.id.tvGuideStats)
     private val badgesContainer: LinearLayout = root.findViewById(R.id.badgesContainer)
+    private val tvUpdateStatus: TextView = root.findViewById(R.id.tvUpdateStatus)
+    private val btnCheckUpdate: MaterialButton = root.findViewById(R.id.btnCheckUpdate)
     private val btnResetProgress: MaterialButton = root.findViewById(R.id.btnResetProgress)
 
     private var flashIndex = 0
@@ -37,6 +41,13 @@ class GuideScreen(
         btnFlashFlip.setOnClickListener { flipFlashcard() }
         btnFlashPrev.setOnClickListener { stepFlashcard(-1) }
         btnFlashNext.setOnClickListener { stepFlashcard(1) }
+
+        tvUpdateStatus.text = "Versiune curentă: v${updater.currentVersionName()}"
+        btnCheckUpdate.setOnClickListener {
+            updater.checkForUpdates(manual = true) { msg ->
+                tvUpdateStatus.text = msg
+            }
+        }
 
         btnResetProgress.setOnClickListener {
             MaterialAlertDialogBuilder(context)

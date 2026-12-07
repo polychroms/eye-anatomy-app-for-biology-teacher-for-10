@@ -156,4 +156,35 @@ class OpticsAndDataTest {
         assertEquals(600, OpticsLogic.cappedCanvasHeight(600, 2400))
         assertEquals(240, OpticsLogic.cappedCanvasHeight(100, 1000))
     }
+
+    @Test
+    fun `updater semver comparison and GitHub release JSON parsing work reliably`() {
+        assertTrue(UpdateLogic.isNewerVersion("v1.4.0", "1.3.1"))
+        assertTrue(UpdateLogic.isNewerVersion("v1.10.0", "1.9.9"))
+        assertFalse(UpdateLogic.isNewerVersion("v1.4.0", "1.4.0"))
+        assertFalse(UpdateLogic.isNewerVersion("v1.3.0", "1.4.0"))
+
+        val validJson = """
+            {
+              "tag_name": "v1.4.0",
+              "draft": false,
+              "body": "Auto updater added",
+              "assets": [
+                {"name": "notes.txt", "browser_download_url": "https://example.com/notes.txt", "size": 100},
+                {"name": "OchiulMagic-v1.4.0.apk", "browser_download_url": "https://github.com/polychroms/eye-anatomy-app-for-biology-teacher-for-10/releases/download/v1.4.0/OchiulMagic-v1.4.0.apk", "size": 4900000}
+              ]
+            }
+        """.trimIndent()
+        val parsed = UpdateLogic.parseReleaseJson(validJson)
+        assertNotNull(parsed)
+        assertEquals("v1.4.0", parsed!!.tagName)
+        assertTrue(parsed.apkUrl.endsWith(".apk"))
+        assertEquals(4900000L, parsed.sizeBytes)
+
+        // Reject HTTP (non-HTTPS) APK links and drafts
+        val insecureJson = """{"tag_name":"v2.0.0","assets":[{"name":"app.apk","browser_download_url":"http://insecure.example/app.apk"}]}"""
+        assertNull(UpdateLogic.parseReleaseJson(insecureJson))
+        val draftJson = """{"tag_name":"v2.0.0","draft":true,"assets":[{"name":"app.apk","browser_download_url":"https://example.com/app.apk"}]}"""
+        assertNull(UpdateLogic.parseReleaseJson(draftJson))
+    }
 }

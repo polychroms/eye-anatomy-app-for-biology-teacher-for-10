@@ -15,12 +15,14 @@ import ro.biologie.ochiul.ui.ExploreScreen
 import ro.biologie.ochiul.ui.GuideScreen
 import ro.biologie.ochiul.ui.LabScreen
 import ro.biologie.ochiul.ui.QuizScreen
+import ro.biologie.ochiul.update.AppUpdater
 import ro.biologie.ochiul.views.ScaledRootLayout
 import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var store: ProgressStore
+    private lateinit var updater: AppUpdater
     private lateinit var tvHeaderProgress: TextView
     private lateinit var headerProgressBar: LinearProgressIndicator
     private lateinit var scaledRoot: ScaledRootLayout
@@ -42,6 +44,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         store = ProgressStore()
+        updater = AppUpdater(this).also { it.cleanCachedApks() }
         tvHeaderProgress = findViewById(R.id.tvHeaderProgress)
         headerProgressBar = findViewById(R.id.headerProgressBar)
         headerProgressBar.max = EyeData.parts.size
@@ -59,7 +62,7 @@ class MainActivity : AppCompatActivity() {
         exploreScreen = ExploreScreen(exploreView, store) { refreshHeader() }
         labScreen = LabScreen(labView, store) { refreshHeader() }
         quizScreen = QuizScreen(quizView, store) { refreshHeader() }
-        guideScreen = GuideScreen(guideView, store) {
+        guideScreen = GuideScreen(guideView, store, updater) {
             refreshHeader()
             exploreScreen.refresh()
             quizScreen.refreshSummary()
@@ -97,6 +100,17 @@ class MainActivity : AppCompatActivity() {
         })
 
         refreshHeader()
+        updater.checkForUpdates(manual = false)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updater.resumePendingInstallIfPermitted()
+    }
+
+    override fun onDestroy() {
+        updater.shutdown()
+        super.onDestroy()
     }
 
     private fun setupZoomSlider() {
