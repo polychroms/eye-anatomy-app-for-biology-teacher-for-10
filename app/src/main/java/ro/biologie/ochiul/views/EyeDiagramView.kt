@@ -202,7 +202,11 @@ class EyeDiagramView @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
-        val desiredH = (w / OpticsLogic.DIAGRAM_ASPECT).toInt().coerceAtLeast(360)
+        val desiredH = OpticsLogic.cappedCanvasHeight(
+            (w / OpticsLogic.DIAGRAM_ASPECT).toInt(),
+            resources.displayMetrics.heightPixels,
+            minHeight = 320
+        )
         val h = resolveSize(desiredH, heightMeasureSpec)
         setMeasuredDimension(w, h)
     }

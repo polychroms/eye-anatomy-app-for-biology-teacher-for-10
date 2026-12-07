@@ -2,23 +2,30 @@ package ro.biologie.ochiul
 
 import android.os.Bundle
 import android.view.View
+import android.widget.SeekBar
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import ro.biologie.ochiul.data.EyeData
+import ro.biologie.ochiul.data.OpticsLogic
 import ro.biologie.ochiul.data.ProgressStore
 import ro.biologie.ochiul.ui.ExploreScreen
 import ro.biologie.ochiul.ui.GuideScreen
 import ro.biologie.ochiul.ui.LabScreen
 import ro.biologie.ochiul.ui.QuizScreen
+import ro.biologie.ochiul.views.ScaledRootLayout
+import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var store: ProgressStore
     private lateinit var tvHeaderProgress: TextView
     private lateinit var headerProgressBar: LinearProgressIndicator
+    private lateinit var scaledRoot: ScaledRootLayout
+    private lateinit var seekUiZoom: SeekBar
+    private lateinit var tvZoomPercent: TextView
 
     private lateinit var exploreView: View
     private lateinit var labView: View
@@ -38,6 +45,11 @@ class MainActivity : AppCompatActivity() {
         tvHeaderProgress = findViewById(R.id.tvHeaderProgress)
         headerProgressBar = findViewById(R.id.headerProgressBar)
         headerProgressBar.max = EyeData.parts.size
+        scaledRoot = findViewById(R.id.scaledRoot)
+        seekUiZoom = findViewById(R.id.seekUiZoom)
+        tvZoomPercent = findViewById(R.id.tvZoomPercent)
+
+        setupZoomSlider()
 
         exploreView = findViewById(R.id.includeExplore)
         labView = findViewById(R.id.includeLab)
@@ -85,6 +97,27 @@ class MainActivity : AppCompatActivity() {
         })
 
         refreshHeader()
+    }
+
+    private fun setupZoomSlider() {
+        applyZoomProgress(OpticsLogic.DEFAULT_ZOOM_PROGRESS)
+        seekUiZoom.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                applyZoomProgress(progress)
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+            override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+        })
+        tvZoomPercent.setOnClickListener {
+            seekUiZoom.progress = OpticsLogic.DEFAULT_ZOOM_PROGRESS
+        }
+    }
+
+    private fun applyZoomProgress(progress: Int) {
+        val scale = OpticsLogic.uiScaleFromProgress(progress)
+        scaledRoot.uiScale = scale
+        tvZoomPercent.text = "${(scale * 100).roundToInt()}%"
     }
 
     override fun onPause() {

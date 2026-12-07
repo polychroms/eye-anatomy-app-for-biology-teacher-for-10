@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <!-- Gradient Top App Bar -->
+    <!-- Gradient Top App Bar + Live GUI Zoom Slider -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -19,7 +19,8 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="16dp"
-            android:paddingVertical="12dp">
+            android:paddingTop="10dp"
+            android:paddingBottom="4dp">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -32,7 +33,7 @@
                     android:layout_height="wrap_content"
                     android:text="👁️ Ochiul Magic"
                     android:textColor="@android:color/white"
-                    android:textSize="19sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -40,7 +41,7 @@
                     android:layout_height="wrap_content"
                     android:text="Biologie • Clasa a VII-a"
                     android:textColor="#BAE6FD"
-                    android:textSize="12sp" />
+                    android:textSize="11.5sp" />
             </LinearLayout>
 
             <TextView
@@ -49,10 +50,56 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_pill_translucent"
                 android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
+                android:paddingVertical="5dp"
                 android:text="0 / 14 structuri"
                 android:textColor="@android:color/white"
                 android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Compact GUI Zoom Strip -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingBottom="6dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🔍 Zoom interfață"
+                android:textColor="#BAE6FD"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <SeekBar
+                android:id="@+id/seekUiZoom"
+                android:layout_width="0dp"
+                android:layout_height="26dp"
+                android:layout_marginHorizontal="6dp"
+                android:layout_weight="1"
+                android:max="50"
+                android:progress="35"
+                android:progressBackgroundTint="#55FFFFFF"
+                android:progressTint="#38BDF8"
+                android:thumbTint="@android:color/white" />
+
+            <TextView
+                android:id="@+id/tvZoomPercent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_translucent"
+                android:clickable="true"
+                android:focusable="true"
+                android:minWidth="46dp"
+                android:gravity="center"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:text="100%"
+                android:textColor="@android:color/white"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -67,41 +114,56 @@
             app:trackThickness="3dp" />
     </LinearLayout>
 
-    <!-- Screen Host -->
-    <FrameLayout
-        android:id="@+id/screenContainer"
+    <!-- Scalable GUI Root -->
+    <ro.biologie.ochiul.views.ScaledRootLayout
+        android:id="@+id/scaledRoot"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <include
-            android:id="@+id/includeExplore"
-            layout="@layout/view_explore" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/bg_page"
+            android:orientation="vertical">
 
-        <include
-            android:id="@+id/includeLab"
-            layout="@layout/view_lab"
-            android:visibility="gone" />
+            <!-- Screen Host -->
+            <FrameLayout
+                android:id="@+id/screenContainer"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
 
-        <include
-            android:id="@+id/includeQuiz"
-            layout="@layout/view_quiz"
-            android:visibility="gone" />
+                <include
+                    android:id="@+id/includeExplore"
+                    layout="@layout/view_explore" />
 
-        <include
-            android:id="@+id/includeGuide"
-            layout="@layout/view_guide"
-            android:visibility="gone" />
-    </FrameLayout>
+                <include
+                    android:id="@+id/includeLab"
+                    layout="@layout/view_lab"
+                    android:visibility="gone" />
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNav"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/bg_card"
-        app:itemIconTint="@color/primary"
-        app:itemTextColor="@color/primary"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/bottom_nav" />
+                <include
+                    android:id="@+id/includeQuiz"
+                    layout="@layout/view_quiz"
+                    android:visibility="gone" />
+
+                <include
+                    android:id="@+id/includeGuide"
+                    layout="@layout/view_guide"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <com.google.android.material.bottomnavigation.BottomNavigationView
+                android:id="@+id/bottomNav"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/bg_card"
+                app:itemIconTint="@color/primary"
+                app:itemTextColor="@color/primary"
+                app:labelVisibilityMode="labeled"
+                app:menu="@menu/bottom_nav" />
+        </LinearLayout>
+    </ro.biologie.ochiul.views.ScaledRootLayout>
 
 </LinearLayout>

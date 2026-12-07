@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.*
 import android.util.AttributeSet
 import android.view.View
+import ro.biologie.ochiul.data.OpticsLogic
 import kotlin.math.hypot
 import kotlin.math.min
 
@@ -70,7 +71,12 @@ class PhotoreceptorView @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
-        val h = resolveSize((w * 0.58f).toInt().coerceAtLeast(310), heightMeasureSpec)
+        val desiredH = OpticsLogic.cappedCanvasHeight(
+            (w * 0.58f).toInt(),
+            resources.displayMetrics.heightPixels,
+            minHeight = 280
+        )
+        val h = resolveSize(desiredH, heightMeasureSpec)
         setMeasuredDimension(w, h)
     }
 

@@ -225,6 +225,21 @@ object OpticsLogic {
         }
     }
 
+    const val MIN_UI_SCALE = 0.65f
+    const val MAX_UI_SCALE = 1.15f
+    const val DEFAULT_ZOOM_PROGRESS = 35
+
+    fun clampUiScale(scale: Float): Float = scale.coerceIn(MIN_UI_SCALE, MAX_UI_SCALE)
+
+    fun uiScaleFromProgress(progress: Int): Float {
+        return clampUiScale((65 + progress.coerceIn(0, 50)) / 100f)
+    }
+
+    fun cappedCanvasHeight(rawHeight: Int, screenHeightPx: Int, minHeight: Int = 240): Int {
+        val maxH = (screenHeightPx * 0.36f).toInt().coerceAtLeast(minHeight)
+        return minOf(rawHeight, maxH).coerceAtLeast(minHeight)
+    }
+
     private fun distanceToSegmentAspect(
         px: Float,
         py: Float,

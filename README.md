@@ -4,7 +4,8 @@ Aplicație Android interactivă în limba română pentru elevii de **clasa a VI
 
 ## Funcționalități
 
-- **🔍 Explorator anatomic interactiv**:
+- **🔍 Slider live de zoom pentru interfață (65%–115%)**: redimensionează instantaneu întreaga interfață în bara de sus (atinge procentul pentru reset la 100%).
+- **👁️ Explorator anatomic interactiv**:
   - Secțiune sagitală detaliată prin globul ocular cu **14 structuri interactive**, zoom cu 2 degete (pinch-to-zoom) și filtre pe straturi (*Cele 3 tunici*, *Medii transparente*, *Organe anexe*).
   - Analogii intuitive cu **aparatul foto** pentru fiecare structură + simulare animată **Drumul luminii** și impulsul nervos spre creier.
   - Mini-întrebare de verificare rapidă pentru fiecare structură.

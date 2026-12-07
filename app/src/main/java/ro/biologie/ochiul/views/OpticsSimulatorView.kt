@@ -51,7 +51,12 @@ class OpticsSimulatorView @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
-        val h = resolveSize((w * 0.70f).toInt().coerceAtLeast(370), heightMeasureSpec)
+        val desiredH = OpticsLogic.cappedCanvasHeight(
+            (w * 0.70f).toInt(),
+            resources.displayMetrics.heightPixels,
+            minHeight = 320
+        )
+        val h = resolveSize(desiredH, heightMeasureSpec)
         setMeasuredDimension(w, h)
     }
 

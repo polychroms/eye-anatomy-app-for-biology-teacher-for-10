@@ -143,4 +143,17 @@ class OpticsAndDataTest {
         assertEquals(0, store.bestDetectiveScore)
         assertFalse(store.isBadgeUnlocked("perfect_10"))
     }
+
+    @Test
+    fun `ui zoom slider mapping and canvas height caps stay within bounds`() {
+        assertEquals(0.65f, OpticsLogic.uiScaleFromProgress(0), 0.001f)
+        assertEquals(1.00f, OpticsLogic.uiScaleFromProgress(OpticsLogic.DEFAULT_ZOOM_PROGRESS), 0.001f)
+        assertEquals(1.15f, OpticsLogic.uiScaleFromProgress(50), 0.001f)
+        assertEquals(0.65f, OpticsLogic.clampUiScale(0.2f), 0.001f)
+        assertEquals(1.15f, OpticsLogic.clampUiScale(2.5f), 0.001f)
+
+        assertEquals(864, OpticsLogic.cappedCanvasHeight(1150, 2400))
+        assertEquals(600, OpticsLogic.cappedCanvasHeight(600, 2400))
+        assertEquals(240, OpticsLogic.cappedCanvasHeight(100, 1000))
+    }
 }

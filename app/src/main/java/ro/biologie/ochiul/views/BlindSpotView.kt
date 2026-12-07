@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.*
 import android.util.AttributeSet
 import android.view.View
+import ro.biologie.ochiul.data.OpticsLogic
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -46,7 +47,12 @@ class BlindSpotView @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
-        val h = resolveSize((w * 0.48f).toInt().coerceAtLeast(260), heightMeasureSpec)
+        val desiredH = OpticsLogic.cappedCanvasHeight(
+            (w * 0.48f).toInt(),
+            resources.displayMetrics.heightPixels,
+            minHeight = 240
+        )
+        val h = resolveSize(desiredH, heightMeasureSpec)
         setMeasuredDimension(w, h)
     }
 
